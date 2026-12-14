@@ -169,6 +169,11 @@ public final class SlothStore {
     /// Newest APRS packets, oldest first. An in-memory tail only.
     public private(set) var aprsPackets: [APRSPacketEntry] = []
     public static let aprsPacketCap = 200
+    /// sloth's KARMA and handshake-harvest tables, each keyed as sloth
+    /// keys it. A `gone` line removes its row.
+    public private(set) var karmaSuspects: [String: KarmaSuspectEntry]     = [:]
+    public private(set) var harvestStations: [String: HarvestStationEntry] = [:]
+    public private(set) var harvestChains: [String: HarvestChainEntry]     = [:]
 
     /// Host status and source inventory per daemon (`wifi` / `rf`),
     /// keyed on the stream the batch came in on: the records carry no
@@ -268,6 +273,9 @@ public final class SlothStore {
         case .gnssSky      (let e): gnssSky = e; dropSetSatellites(now: e.ts)
         case .gnssSat      (let e): gnssSats[e.id] = e; dropSetSatellites(now: e.ts)
         case .aprsPacket   (let e): appendAPRSPacket(e)
+        case .karmaSuspect (let e): karmaSuspects[e.bssid] = e.isGone ? nil : e
+        case .harvestStation(let e): harvestStations[e.sta] = e.isGone ? nil : e
+        case .harvestChain (let e): harvestChains[e.bssid] = e.isGone ? nil : e
         case .unknown:             unknownCount += 1
         case .malformed:           malformedCount += 1
         }
@@ -378,6 +386,9 @@ public final class SlothStore {
         gnssSky = nil
         gnssSats.removeAll()
         aprsPackets.removeAll()
+        karmaSuspects.removeAll()
+        harvestStations.removeAll()
+        harvestChains.removeAll()
         recordsReceived = 0
         rfRecordsReceived = 0
         rfConnectionState = .idle

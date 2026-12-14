@@ -174,6 +174,15 @@ public final class SlothStore {
     public private(set) var karmaSuspects: [String: KarmaSuspectEntry]     = [:]
     public private(set) var harvestStations: [String: HarvestStationEntry] = [:]
     public private(set) var harvestChains: [String: HarvestChainEntry]     = [:]
+    /// The multi-radio merge, keyed by BSSID or station MAC. sloth sends
+    /// no `gone` line for it, so the oldest row leaves at the cap.
+    public private(set) var wifiMerged: [String: WiFiMergedEntry] = [:]
+    public static let wifiMergedCap = 2048
+    /// The direction-finding table: its radios by index, and the
+    /// transmitters by MAC (same cap rule).
+    public private(set) var dfRadios: [Int: DFRadioEntry] = [:]
+    public private(set) var wifiDF: [String: WiFiDFEntry] = [:]
+    public static let wifiDFCap = 512
 
     /// Host status and source inventory per daemon (`wifi` / `rf`),
     /// keyed on the stream the batch came in on: the records carry no
@@ -276,6 +285,19 @@ public final class SlothStore {
         case .karmaSuspect (let e): karmaSuspects[e.bssid] = e.isGone ? nil : e
         case .harvestStation(let e): harvestStations[e.sta] = e.isGone ? nil : e
         case .harvestChain (let e): harvestChains[e.bssid] = e.isGone ? nil : e
+        case .wifiMerged   (let e):
+            wifiMerged[e.key] = e
+            if wifiMerged.count > Self.wifiMergedCap,
+               let old = wifiMerged.min(by: { ($0.value.ts, $0.key) < ($1.value.ts, $1.key) }) {
+                wifiMerged[old.key] = nil
+            }
+        case .dfRadio      (let e): dfRadios[e.radio] = e
+        case .wifiDF       (let e):
+            wifiDF[e.mac] = e
+            if wifiDF.count > Self.wifiDFCap,
+               let old = wifiDF.min(by: { ($0.value.ts, $0.key) < ($1.value.ts, $1.key) }) {
+                wifiDF[old.key] = nil
+            }
         case .unknown:             unknownCount += 1
         case .malformed:           malformedCount += 1
         }
@@ -389,6 +411,9 @@ public final class SlothStore {
         karmaSuspects.removeAll()
         harvestStations.removeAll()
         harvestChains.removeAll()
+        wifiMerged.removeAll()
+        dfRadios.removeAll()
+        wifiDF.removeAll()
         recordsReceived = 0
         rfRecordsReceived = 0
         rfConnectionState = .idle

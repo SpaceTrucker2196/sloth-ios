@@ -64,6 +64,9 @@ public enum SlothRecord: Sendable, Equatable {
     case gnssSky(GNSSSkyEntry)
     case gnssSat(GNSSSatEntry)
     case aprsPacket(APRSPacketEntry)
+    case karmaSuspect(KarmaSuspectEntry)
+    case harvestStation(HarvestStationEntry)
+    case harvestChain(HarvestChainEntry)
     case unknown(type: String, ts: Int)
     /// A known `type` whose body did not decode. Counted, never
     /// dropped silently: a field sloth stopped sending must show up.
@@ -118,6 +121,9 @@ public enum SlothRecord: Sendable, Equatable {
         case .gnssSky      (let e): return e.ts
         case .gnssSat      (let e): return e.ts
         case .aprsPacket   (let e): return e.ts
+        case .karmaSuspect (let e): return e.ts
+        case .harvestStation(let e): return e.ts
+        case .harvestChain (let e): return e.ts
         case .unknown(_, let ts):   return ts
         case .malformed(_, let ts): return ts
         }
@@ -172,6 +178,9 @@ public enum SlothRecord: Sendable, Equatable {
         case .gnssSky:       return "gnss_sky"
         case .gnssSat:       return "gnss_sat"
         case .aprsPacket:    return "aprs_packet"
+        case .karmaSuspect:  return "karma_suspect"
+        case .harvestStation: return "harvest_station"
+        case .harvestChain:  return "harvest_chain"
         case .unknown(let t, _):   return t
         case .malformed(let t, _): return t
         }
@@ -250,6 +259,9 @@ extension SlothRecord: Decodable {
         case "gnss_sky":       r = .gnssSky      (try GNSSSkyEntry      (from: decoder))
         case "gnss_sat":       r = .gnssSat      (try GNSSSatEntry      (from: decoder))
         case "aprs_packet":    r = .aprsPacket   (try APRSPacketEntry   (from: decoder))
+        case "karma_suspect":   r = .karmaSuspect  (try KarmaSuspectEntry  (from: decoder))
+        case "harvest_station": r = .harvestStation(try HarvestStationEntry(from: decoder))
+        case "harvest_chain":   r = .harvestChain  (try HarvestChainEntry  (from: decoder))
         default:
             let ts = try c.decode(Int.self, forKey: .ts)
             r = .unknown(type: tag, ts: ts)
@@ -308,6 +320,9 @@ extension SlothRecord: Encodable {
         case .gnssSky      (let e): try e.encode(to: encoder)
         case .gnssSat      (let e): try e.encode(to: encoder)
         case .aprsPacket   (let e): try e.encode(to: encoder)
+        case .karmaSuspect (let e): try e.encode(to: encoder)
+        case .harvestStation(let e): try e.encode(to: encoder)
+        case .harvestChain (let e): try e.encode(to: encoder)
         case .unknown(let t, let ts), .malformed(let t, let ts):
             var c = encoder.container(keyedBy: EnvelopeKey.self)
             try c.encode(t,  forKey: .type)

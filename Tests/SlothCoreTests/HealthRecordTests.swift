@@ -107,8 +107,8 @@ final class HealthRecordTests: XCTestCase {
     // MARK: - A future MINOR stays harmless
 
     func testFutureTypeStaysUnknown() throws {
-        let r = try decode(#"{"type":"wifi_df","ts":3,"bssid":"aa:bb:cc:dd:ee:ff"}"#)
-        XCTAssertEqual(r, .unknown(type: "wifi_df", ts: 3))
+        let r = try decode(#"{"type":"some_future_record","ts":3,"bssid":"aa:bb:cc:dd:ee:ff"}"#)
+        XCTAssertEqual(r, .unknown(type: "some_future_record", ts: 3))
     }
 }
 

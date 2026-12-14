@@ -67,6 +67,9 @@ public enum SlothRecord: Sendable, Equatable {
     case karmaSuspect(KarmaSuspectEntry)
     case harvestStation(HarvestStationEntry)
     case harvestChain(HarvestChainEntry)
+    case wifiMerged(WiFiMergedEntry)
+    case dfRadio(DFRadioEntry)
+    case wifiDF(WiFiDFEntry)
     case unknown(type: String, ts: Int)
     /// A known `type` whose body did not decode. Counted, never
     /// dropped silently: a field sloth stopped sending must show up.
@@ -124,6 +127,9 @@ public enum SlothRecord: Sendable, Equatable {
         case .karmaSuspect (let e): return e.ts
         case .harvestStation(let e): return e.ts
         case .harvestChain (let e): return e.ts
+        case .wifiMerged   (let e): return e.ts
+        case .dfRadio      (let e): return e.ts
+        case .wifiDF       (let e): return e.ts
         case .unknown(_, let ts):   return ts
         case .malformed(_, let ts): return ts
         }
@@ -181,6 +187,9 @@ public enum SlothRecord: Sendable, Equatable {
         case .karmaSuspect:  return "karma_suspect"
         case .harvestStation: return "harvest_station"
         case .harvestChain:  return "harvest_chain"
+        case .wifiMerged:    return "wifi_merged"
+        case .dfRadio:       return "df_radio"
+        case .wifiDF:        return "wifi_df"
         case .unknown(let t, _):   return t
         case .malformed(let t, _): return t
         }
@@ -262,6 +271,9 @@ extension SlothRecord: Decodable {
         case "karma_suspect":   r = .karmaSuspect  (try KarmaSuspectEntry  (from: decoder))
         case "harvest_station": r = .harvestStation(try HarvestStationEntry(from: decoder))
         case "harvest_chain":   r = .harvestChain  (try HarvestChainEntry  (from: decoder))
+        case "wifi_merged":     r = .wifiMerged    (try WiFiMergedEntry    (from: decoder))
+        case "df_radio":        r = .dfRadio       (try DFRadioEntry       (from: decoder))
+        case "wifi_df":         r = .wifiDF        (try WiFiDFEntry        (from: decoder))
         default:
             let ts = try c.decode(Int.self, forKey: .ts)
             r = .unknown(type: tag, ts: ts)
@@ -323,6 +335,9 @@ extension SlothRecord: Encodable {
         case .karmaSuspect (let e): try e.encode(to: encoder)
         case .harvestStation(let e): try e.encode(to: encoder)
         case .harvestChain (let e): try e.encode(to: encoder)
+        case .wifiMerged   (let e): try e.encode(to: encoder)
+        case .dfRadio      (let e): try e.encode(to: encoder)
+        case .wifiDF       (let e): try e.encode(to: encoder)
         case .unknown(let t, let ts), .malformed(let t, let ts):
             var c = encoder.container(keyedBy: EnvelopeKey.self)
             try c.encode(t,  forKey: .type)

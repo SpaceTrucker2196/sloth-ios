@@ -183,6 +183,13 @@ public final class SlothStore {
     public private(set) var dfRadios: [Int: DFRadioEntry] = [:]
     public private(set) var wifiDF: [String: WiFiDFEntry] = [:]
     public static let wifiDFCap = 512
+    /// What clients asked APs for, keyed `WiFiAssocReqEntry.key`, and
+    /// the routers heard advertising, keyed by source address. sloth
+    /// sends no `gone` line for either (same cap rule).
+    public private(set) var wifiAssocReqs: [String: WiFiAssocReqEntry] = [:]
+    public static let wifiAssocReqCap = 1024
+    public private(set) var ndpRAs: [String: NDPRAEntry] = [:]
+    public static let ndpRACap = 128
 
     /// Host status and source inventory per daemon (`wifi` / `rf`),
     /// keyed on the stream the batch came in on: the records carry no
@@ -297,6 +304,18 @@ public final class SlothStore {
             if wifiDF.count > Self.wifiDFCap,
                let old = wifiDF.min(by: { ($0.value.ts, $0.key) < ($1.value.ts, $1.key) }) {
                 wifiDF[old.key] = nil
+            }
+        case .wifiAssocReq (let e):
+            wifiAssocReqs[e.id] = e
+            if wifiAssocReqs.count > Self.wifiAssocReqCap,
+               let old = wifiAssocReqs.min(by: { ($0.value.ts, $0.key) < ($1.value.ts, $1.key) }) {
+                wifiAssocReqs[old.key] = nil
+            }
+        case .ndpRA        (let e):
+            ndpRAs[e.srcIP] = e
+            if ndpRAs.count > Self.ndpRACap,
+               let old = ndpRAs.min(by: { ($0.value.ts, $0.key) < ($1.value.ts, $1.key) }) {
+                ndpRAs[old.key] = nil
             }
         case .unknown:             unknownCount += 1
         case .malformed:           malformedCount += 1
@@ -414,6 +433,8 @@ public final class SlothStore {
         wifiMerged.removeAll()
         dfRadios.removeAll()
         wifiDF.removeAll()
+        wifiAssocReqs.removeAll()
+        ndpRAs.removeAll()
         recordsReceived = 0
         rfRecordsReceived = 0
         rfConnectionState = .idle

@@ -1,0 +1,9 @@
+# Local App Store Connect key ids (see Fastfile). Never commit.
+.env
+.env.*
+README.md
+report.xml
+Preview.html
+test_output/
+*.ipa
+*.dSYM.zip

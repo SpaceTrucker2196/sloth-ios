@@ -143,8 +143,25 @@ is at the Tailscale ACL level).
 ### 6.2 On device
 
 Standard Xcode-signed personal-team build is fine for personal use.
-TestFlight or App Store distribution is out of scope for the initial
-roadmap — this is a tool for the operator, not a published product.
+
+### 6.2.1 TestFlight (fastlane)
+
+The owner asked for the store step on 2026-12-15 (sloth-ios#17), in the
+same form as the owner's other iOS apps: `fastlane/Fastfile`.
+
+- `fastlane validate_key`, `fastlane setup`: read only. `setup` says if
+  the App Store Connect app record for `io.river.sloth.ios` exists; the
+  API cannot make one, so that is one step in the web UI.
+- `fastlane ios tests`: `swift test` and the app's unit tests.
+- `fastlane ios build`: the signed App Store `.ipa`, no upload.
+- `fastlane ios beta`: the same build, uploaded to TestFlight.
+
+Auth is the App Store Connect API key, from the environment or a
+gitignored `fastlane/.env` (`APP_STORE_CONNECT_API_KEY_KEY_ID`,
+`..._ISSUER_ID`, and the `.p8` in `~/.appstoreconnect/private_keys`).
+This repository is public: no key id, issuer id or key is committed.
+The App Store build signs automatically with that key; the Debug build
+keeps the manual "sloth ios dev" profile.
 
 ### 6.3 Tailscale setup
 

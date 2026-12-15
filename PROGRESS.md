@@ -141,8 +141,9 @@ Adjacent work that isn't on the milestone track:
 - **macOS Catalyst** — stretch goal post-M7. Most SwiftUI views
   should "just work"; the composite dashboard may need iPad-like
   layout adjustments.
-- **TestFlight / App Store distribution** — out of scope for now;
-  this is a tool for the operator, not a published product.
+- **TestFlight / App Store distribution**: fastlane lanes added
+  2026-12-15 (sloth-ios#17, owner's ask); FACTORY.md §6.2.1. No build
+  uploaded yet.
 
 ---
 

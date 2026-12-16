@@ -190,6 +190,18 @@ public final class SlothStore {
     public static let wifiAssocReqCap = 1024
     public private(set) var ndpRAs: [String: NDPRAEntry] = [:]
     public static let ndpRACap = 128
+    /// The flow and session tables (FlowRecords.swift), each keyed by
+    /// its record's `id`. sloth sends no `gone` line for any of them
+    /// (same cap rule, one cap for all eight).
+    public static let flowCap = 512
+    public private(set) var smbSessions: [String: SMBSessionEntry] = [:]
+    public private(set) var kerbEvents: [String: KerbEventEntry] = [:]
+    public private(set) var ldapEvents: [String: LDAPEventEntry] = [:]
+    public private(set) var bgpSessions: [String: BGPSessionEntry] = [:]
+    public private(set) var sshFlows: [String: SSHFlowEntry] = [:]
+    public private(set) var rdpFlows: [String: RDPFlowEntry] = [:]
+    public private(set) var snmpFlows: [String: SNMPFlowEntry] = [:]
+    public private(set) var mqttFlows: [String: MQTTFlowEntry] = [:]
 
     /// Host status and source inventory per daemon (`wifi` / `rf`),
     /// keyed on the stream the batch came in on: the records carry no
@@ -226,6 +238,15 @@ public final class SlothStore {
     }
 
     // MARK: - Ingest
+
+    /// Keep `e` under its key; one over `flowCap`, the oldest goes.
+    private static func keep<E: TimedRow>(_ t: inout [String: E], _ e: E) {
+        t[e.id] = e
+        if t.count > flowCap,
+           let old = t.min(by: { ($0.value.ts, $0.key) < ($1.value.ts, $1.key) }) {
+            t[old.key] = nil
+        }
+    }
 
     public func ingest(_ record: SlothRecord) {
         route(record, daemon: "wifi")
@@ -317,6 +338,14 @@ public final class SlothStore {
                let old = ndpRAs.min(by: { ($0.value.ts, $0.key) < ($1.value.ts, $1.key) }) {
                 ndpRAs[old.key] = nil
             }
+        case .smbSession   (let e): Self.keep(&smbSessions, e)
+        case .kerbEvent    (let e): Self.keep(&kerbEvents, e)
+        case .ldapEvent    (let e): Self.keep(&ldapEvents, e)
+        case .bgpSession   (let e): Self.keep(&bgpSessions, e)
+        case .sshFlow      (let e): Self.keep(&sshFlows, e)
+        case .rdpFlow      (let e): Self.keep(&rdpFlows, e)
+        case .snmpFlow     (let e): Self.keep(&snmpFlows, e)
+        case .mqttFlow     (let e): Self.keep(&mqttFlows, e)
         case .unknown:             unknownCount += 1
         case .malformed:           malformedCount += 1
         }
@@ -435,6 +464,14 @@ public final class SlothStore {
         wifiDF.removeAll()
         wifiAssocReqs.removeAll()
         ndpRAs.removeAll()
+        smbSessions.removeAll()
+        kerbEvents.removeAll()
+        ldapEvents.removeAll()
+        bgpSessions.removeAll()
+        sshFlows.removeAll()
+        rdpFlows.removeAll()
+        snmpFlows.removeAll()
+        mqttFlows.removeAll()
         recordsReceived = 0
         rfRecordsReceived = 0
         rfConnectionState = .idle

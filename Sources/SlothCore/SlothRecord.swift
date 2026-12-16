@@ -72,6 +72,14 @@ public enum SlothRecord: Sendable, Equatable {
     case wifiDF(WiFiDFEntry)
     case wifiAssocReq(WiFiAssocReqEntry)
     case ndpRA(NDPRAEntry)
+    case smbSession(SMBSessionEntry)
+    case kerbEvent(KerbEventEntry)
+    case ldapEvent(LDAPEventEntry)
+    case bgpSession(BGPSessionEntry)
+    case sshFlow(SSHFlowEntry)
+    case rdpFlow(RDPFlowEntry)
+    case snmpFlow(SNMPFlowEntry)
+    case mqttFlow(MQTTFlowEntry)
     case unknown(type: String, ts: Int)
     /// A known `type` whose body did not decode. Counted, never
     /// dropped silently: a field sloth stopped sending must show up.
@@ -134,6 +142,14 @@ public enum SlothRecord: Sendable, Equatable {
         case .wifiDF       (let e): return e.ts
         case .wifiAssocReq (let e): return e.ts
         case .ndpRA        (let e): return e.ts
+        case .smbSession   (let e): return e.ts
+        case .kerbEvent    (let e): return e.ts
+        case .ldapEvent    (let e): return e.ts
+        case .bgpSession   (let e): return e.ts
+        case .sshFlow      (let e): return e.ts
+        case .rdpFlow      (let e): return e.ts
+        case .snmpFlow     (let e): return e.ts
+        case .mqttFlow     (let e): return e.ts
         case .unknown(_, let ts):   return ts
         case .malformed(_, let ts): return ts
         }
@@ -196,6 +212,14 @@ public enum SlothRecord: Sendable, Equatable {
         case .wifiDF:        return "wifi_df"
         case .wifiAssocReq:  return "wifi_assoc_req"
         case .ndpRA:         return "ndp_ra"
+        case .smbSession:   return "smb_session"
+        case .kerbEvent:    return "kerb_event"
+        case .ldapEvent:    return "ldap_event"
+        case .bgpSession:   return "bgp_session"
+        case .sshFlow:      return "ssh_flow"
+        case .rdpFlow:      return "rdp_flow"
+        case .snmpFlow:     return "snmp_flow"
+        case .mqttFlow:     return "mqtt_flow"
         case .unknown(let t, _):   return t
         case .malformed(let t, _): return t
         }
@@ -282,6 +306,14 @@ extension SlothRecord: Decodable {
         case "wifi_df":         r = .wifiDF        (try WiFiDFEntry        (from: decoder))
         case "wifi_assoc_req":  r = .wifiAssocReq  (try WiFiAssocReqEntry  (from: decoder))
         case "ndp_ra":          r = .ndpRA         (try NDPRAEntry         (from: decoder))
+        case "smb_session":    r = .smbSession(try SMBSessionEntry(from: decoder))
+        case "kerb_event":     r = .kerbEvent(try KerbEventEntry(from: decoder))
+        case "ldap_event":     r = .ldapEvent(try LDAPEventEntry(from: decoder))
+        case "bgp_session":    r = .bgpSession(try BGPSessionEntry(from: decoder))
+        case "ssh_flow":       r = .sshFlow(try SSHFlowEntry(from: decoder))
+        case "rdp_flow":       r = .rdpFlow(try RDPFlowEntry(from: decoder))
+        case "snmp_flow":      r = .snmpFlow(try SNMPFlowEntry(from: decoder))
+        case "mqtt_flow":      r = .mqttFlow(try MQTTFlowEntry(from: decoder))
         default:
             let ts = try c.decode(Int.self, forKey: .ts)
             r = .unknown(type: tag, ts: ts)
@@ -348,6 +380,14 @@ extension SlothRecord: Encodable {
         case .wifiDF       (let e): try e.encode(to: encoder)
         case .wifiAssocReq (let e): try e.encode(to: encoder)
         case .ndpRA        (let e): try e.encode(to: encoder)
+        case .smbSession   (let e): try e.encode(to: encoder)
+        case .kerbEvent    (let e): try e.encode(to: encoder)
+        case .ldapEvent    (let e): try e.encode(to: encoder)
+        case .bgpSession   (let e): try e.encode(to: encoder)
+        case .sshFlow      (let e): try e.encode(to: encoder)
+        case .rdpFlow      (let e): try e.encode(to: encoder)
+        case .snmpFlow     (let e): try e.encode(to: encoder)
+        case .mqttFlow     (let e): try e.encode(to: encoder)
         case .unknown(let t, let ts), .malformed(let t, let ts):
             var c = encoder.container(keyedBy: EnvelopeKey.self)
             try c.encode(t,  forKey: .type)
